@@ -1,0 +1,31 @@
+# MongoDB Management Commands for EduNexis
+
+## Service Management
+# Start MongoDB service
+net start MongoDB
+
+# Stop MongoDB service  
+net stop MongoDB
+
+# Check service status
+Get-Service MongoDB
+
+## Database Connection
+# Connect to EduNexis database (if you have mongosh)
+mongosh "mongodb://127.0.0.1:27017/edtech"
+
+## Backup Commands
+# Backup the entire edtech database
+"C:\Program Files\MongoDB\Server\8.2\bin\mongodump.exe" --db edtech --out C:\backup\edtech
+
+# Restore from backup
+"C:\Program Files\MongoDB\Server\8.2\bin\mongorestore.exe" --db edtech C:\backup\edtech\edtech
+
+## Useful Paths
+MongoDB Installation: C:\Program Files\MongoDB\Server\8.2\
+Config File: C:\Program Files\MongoDB\Server\8.2\bin\mongod.cfg
+Data Directory: C:\Program Files\MongoDB\Server\8.2\data\
+
+## Compass GUI
+Open MongoDB Compass from Start Menu or:
+Connection String: mongodb://127.0.0.1:27017/edtech
