@@ -2,14 +2,22 @@ const nodemailer = require('nodemailer');
 
 // Create email transporter
 const createTransporter = () => {
+  const port = Number(process.env.EMAIL_PORT || 587);
+  const secure =
+    String(process.env.EMAIL_SECURE || '').toLowerCase() === 'true' ||
+    port === 465;
+
   return nodemailer.createTransport({
     host: process.env.EMAIL_HOST,
-    port: process.env.EMAIL_PORT,
-    secure: false, // true for 465, false for other ports
+    port,
+    secure, // true for 465, false for other ports
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS
-    }
+    },
+    connectionTimeout: Number(process.env.EMAIL_CONNECTION_TIMEOUT_MS || 20000),
+    greetingTimeout: Number(process.env.EMAIL_GREETING_TIMEOUT_MS || 20000),
+    socketTimeout: Number(process.env.EMAIL_SOCKET_TIMEOUT_MS || 20000)
   });
 };
 
