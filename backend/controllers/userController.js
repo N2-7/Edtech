@@ -8,7 +8,7 @@ const getAllUsers = async (req, res) => {
       .select('-password')
       .populate('enrolledCourses', 'title description category')
       .sort({ createdAt: -1 });
-    
+
     res.status(200).json({
       message: 'Users retrieved successfully',
       users
@@ -25,11 +25,11 @@ const getUserById = async (req, res) => {
     const user = await User.findById(req.params.id)
       .select('-password')
       .populate('enrolledCourses', 'title description category instructor');
-    
+
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
-    
+
     res.status(200).json({
       message: 'User retrieved successfully',
       user

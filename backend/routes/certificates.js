@@ -43,10 +43,41 @@ router.post('/generate/:courseId', protect, async (req, res) => {
         completedLectures: anyProgress?.completedLectures?.length
       });
 
-      return res.status(400).json({
-        success: false,
-        message: 'Course must be completed before generating certificate'
-      });
+      // Fallback: Check if all lectures are completed even if isCompleted flag is not set
+      if (anyProgress && anyProgress.completedLectures && anyProgress.completedLectures.length > 0) {
+        const Course = mongoose.model('Course');
+        const course = await Course.findById(courseId);
+        
+        if (course && course.lectures && anyProgress.completedLectures.length === course.lectures.length) {
+          console.log('🔄 Fallback: All lectures completed but isCompleted flag not set. Updating progress...');
+          
+          // Update the progress to mark as completed
+          anyProgress.isCompleted = true;
+          anyProgress.completedAt = new Date();
+          anyProgress.overallProgress = 100;
+          await anyProgress.save();
+          
+          // Use this progress for certificate generation
+          progress = anyProgress;
+        } else {
+          return res.status(400).json({
+            success: false,
+            message: 'Course must be completed before generating certificate',
+            debug: {
+              found: !!anyProgress,
+              isCompleted: anyProgress?.isCompleted,
+              overallProgress: anyProgress?.overallProgress,
+              completedLectures: anyProgress?.completedLectures?.length,
+              totalLectures: course?.lectures?.length || 0
+            }
+          });
+        }
+      } else {
+        return res.status(400).json({
+          success: false,
+          message: 'Course must be completed before generating certificate'
+        });
+      }
     }
 
     // Generate certificate

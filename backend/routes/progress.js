@@ -76,6 +76,10 @@ router.post('/course/:courseId/lecture/:lectureId/complete', protect, async (req
     progress.markLectureComplete(lectureId, timeSpent);
     await progress.save();
 
+    // Recalculate progress to ensure course completion is properly detected
+    await progress.calculateProgress();
+    await progress.save();
+
     console.log('📊 Progress after marking lecture:', {
       completedLectures: progress.completedLectures.length,
       overallProgress: progress.overallProgress,

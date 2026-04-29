@@ -27,6 +27,10 @@ const lectureSchema = new mongoose.Schema({
   duration: {
     type: Number, // in minutes
     default: 0
+  },
+  transcript: {
+    type: String,
+    default: ''
   }
 }, {
   timestamps: true
@@ -81,6 +85,17 @@ const courseSchema = new mongoose.Schema({
     type: String,
     enum: ['Beginner', 'Intermediate', 'Advanced'],
     default: 'Beginner'
+  },
+  averageRating: {
+    type: Number,
+    default: 0,
+    min: 0,
+    max: 5
+  },
+  totalReviews: {
+    type: Number,
+    default: 0,
+    min: 0
   }
 }, {
   timestamps: true

@@ -62,6 +62,10 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     // Set up axios defaults
     axios.defaults.headers.common['Content-Type'] = 'application/json'
+    const apiUrl = import.meta.env.VITE_API_URL
+    if (apiUrl) {
+      axios.defaults.baseURL = apiUrl
+    }
     
     // Load user if token exists
     const loadUser = async () => {

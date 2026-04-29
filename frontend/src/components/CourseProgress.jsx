@@ -93,100 +93,81 @@ const CourseProgress = ({ courseId, userId }) => {
 
   return (
     <div className="space-y-6">
-      {/* Overall Progress */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Course Progress</h3>
-          {isCompleted && (
-            <div className="flex items-center gap-2 text-green-600">
-              <Award className="h-5 w-5" />
-              <span className="text-sm font-medium">Completed!</span>
-            </div>
-          )}
-        </div>
-        
-        <div className="mb-4">
-          <div className="flex justify-between text-sm text-gray-600 mb-2">
-            <span>Progress</span>
-            <span className="font-medium">{progressPercentage}%</span>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-3">
-            <div 
-              className={`h-3 rounded-full transition-all duration-500 ${
-                isCompleted ? 'bg-green-500' : 'bg-blue-500'
-              }`}
-              style={{ width: `${progressPercentage}%` }}
-            ></div>
-          </div>
-        </div>
+      {/* Premium Course Progress */}
+      <div className="bg-gradient-to-br from-white to-blue-50 rounded-2xl shadow-sm border border-blue-100 p-6 sm:p-8 relative overflow-hidden">
+        <div className="absolute -top-10 -right-10 w-40 h-40 bg-blue-100/50 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-indigo-100/50 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div className="grid grid-cols-3 gap-4 text-center">
-          <div>
-            <p className="text-2xl font-bold text-gray-900">{progress.completedLectures.length}</p>
-            <p className="text-sm text-gray-600">Completed</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-gray-900">{progress.totalLectures}</p>
-            <p className="text-sm text-gray-600">Total Lectures</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-gray-900">
-              {progress.totalLectures - progress.completedLectures.length}
-            </p>
-            <p className="text-sm text-gray-600">Remaining</p>
+        <div className="relative z-10 flex flex-col items-center gap-8 text-center">
+          <h3 className="text-xl font-bold text-gray-900 mb-1">Your Learning Journey</h3>
+          <p className="text-sm text-gray-600 mb-6">Keep going! You're making great progress towards your certificate.</p>
+          
+          {/* Stats Grid */}
+          <div className="grid grid-cols-3 gap-3 w-full max-w-md">
+            <div className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-white/60 text-center hover:-translate-y-1 transition-transform">
+              <p className="text-2xl font-black text-blue-600">{progress.completedLectures.length}</p>
+              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">Done</p>
+            </div>
+            <div className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-white/60 text-center hover:-translate-y-1 transition-transform">
+              <p className="text-2xl font-black text-indigo-600">{progress.totalLectures}</p>
+              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">Total</p>
+            </div>
+            <div className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-white/60 text-center hover:-translate-y-1 transition-transform">
+              <p className="text-2xl font-black text-amber-500">{progress.totalLectures - progress.completedLectures.length}</p>
+              <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">Left</p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Completed Lectures */}
+      {/* Completed Lectures List */}
       {progress.completedLectures.length > 0 && (
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Completed Lectures</h3>
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
+          <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+            <div className="p-2.5 bg-green-100/80 rounded-xl">
+              <CheckCircle className="text-green-600 h-6 w-6" />
+            </div>
+            <div>
+              <h3 className="text-xl font-bold text-gray-900 mt-1 flex items-center">Completed Modules</h3>
+              <p className="text-sm text-gray-500">Review your past accomplishments</p>
+            </div>
+          </div>
+          
           <div className="space-y-3">
             {progress.completedLectures.map((lecture, index) => (
-              <div key={lecture.lectureId} className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
-                <div className="flex items-center gap-3">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
+              <div key={lecture.lectureId} className="group flex items-center justify-between p-4 bg-gray-50/50 hover:bg-green-50/50 border border-gray-100 hover:border-green-200 rounded-xl transition-all duration-300">
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-sm border border-gray-200 font-bold text-gray-400 group-hover:bg-green-500 group-hover:text-white group-hover:border-green-600 transition-colors">
+                    {index + 1}
+                  </div>
                   <div>
-                    <p className="font-medium text-gray-900">{lecture.title}</p>
-                    <p className="text-sm text-gray-600">
-                      Completed {new Date(lecture.completedAt).toLocaleDateString()}
-                    </p>
+                    <p className="font-semibold text-gray-900 group-hover:text-green-900 transition-colors">{lecture.title}</p>
+                    <div className="text-xs text-gray-500 mt-1 flex items-center flex-wrap gap-2">
+                      <span className="flex items-center gap-1">
+                        <CheckCircle size={12} className="text-green-500" />
+                        {new Date(lecture.completedAt).toLocaleDateString()}
+                      </span>
+                      {lecture.timeSpent > 0 && (
+                        <>
+                          <span className="w-1 h-1 rounded-full bg-gray-300"></span>
+                          <span className="flex items-center gap-1">
+                            <Clock size={12} className="text-blue-400" />
+                            {lecture.timeSpent} mins
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
-                {lecture.timeSpent > 0 && (
-                  <div className="flex items-center gap-1 text-sm text-gray-600">
-                    <Clock className="h-4 w-4" />
-                    <span>{lecture.timeSpent}m</span>
-                  </div>
-                )}
+                <div className="p-2 bg-white rounded-full shadow-sm text-green-500 opacity-0 group-hover:opacity-100 transform scale-90 group-hover:scale-100 transition-all duration-300">
+                  <CheckCircle className="h-5 w-5" />
+                </div>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Certificate Generation (if completed) */}
-      {isCompleted && (
-        <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200 p-6">
-          <div className="text-center">
-            <Award className="h-12 w-12 text-green-600 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-gray-900 mb-2">🎉 Course Completed!</h3>
-            <p className="text-gray-600 mb-4">
-              Congratulations! You've successfully completed this course. You can now generate your certificate.
-            </p>
-            <button
-              onClick={() => {
-                // This would typically navigate to certificate generation
-                window.location.href = `/certificates/generate/${courseId}`
-              }}
-              className="btn btn-primary"
-            >
-              Generate Certificate
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

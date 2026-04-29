@@ -5,6 +5,8 @@ import axios from 'axios'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { toast } from 'react-toastify'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+
 const InstructorDashboard = () => {
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(true)
@@ -27,7 +29,9 @@ const InstructorDashboard = () => {
     description: '',
     videoUrl: '',
     videoFile: null,
-    duration: 0
+    durationHours: 0,
+    durationMinutes: 0,
+    durationSeconds: 0
   })
 
   const [uploadMethod, setUploadMethod] = useState('url') // 'url' or 'upload'
@@ -92,10 +96,14 @@ const InstructorDashboard = () => {
   const handleAddLecture = async (e) => {
     e.preventDefault()
     try {
+      const totalMinutes = parseInt(lectureForm.durationHours || 0) * 60 + 
+                           parseInt(lectureForm.durationMinutes || 0) + 
+                           Math.round(parseInt(lectureForm.durationSeconds || 0) / 60);
+
       const formData = new FormData()
       formData.append('title', lectureForm.title)
       formData.append('description', lectureForm.description)
-      formData.append('duration', lectureForm.duration)
+      formData.append('duration', totalMinutes || 1)
       
       if (uploadMethod === 'upload' && lectureForm.videoFile) {
         formData.append('video', lectureForm.videoFile)
@@ -126,7 +134,9 @@ const InstructorDashboard = () => {
         description: '',
         videoUrl: '',
         videoFile: null,
-        duration: 0
+        durationHours: 0,
+        durationMinutes: 0,
+        durationSeconds: 0
       })
       setUploadMethod('url')
       setSelectedCourse(null)
@@ -171,13 +181,22 @@ const InstructorDashboard = () => {
           <h1 className="text-3xl font-bold text-gray-900">Instructor Dashboard</h1>
           <p className="text-gray-600 mt-2">Manage your courses and students</p>
         </div>
-        <button
-          onClick={() => setShowCreateForm(true)}
-          className="btn btn-primary flex items-center"
-        >
-          <Plus size={20} className="mr-2" />
-          Create Course
-        </button>
+        <div className="flex gap-3">
+          <Link
+            to="/dashboard/quiz-manager"
+            className="btn btn-secondary flex items-center"
+          >
+            <BookOpen size={20} className="mr-2" />
+            Quiz Manager
+          </Link>
+          <button
+            onClick={() => setShowCreateForm(true)}
+            className="btn btn-primary flex items-center"
+          >
+            <Plus size={20} className="mr-2" />
+            Create Course
+          </button>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -217,20 +236,6 @@ const InstructorDashboard = () => {
             </div>
           </div>
         </div>
-
-        <div className="card">
-          <div className="flex items-center">
-            <div className="p-3 bg-orange-100 rounded-lg">
-              <Clock className="h-6 w-6 text-orange-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Total Hours</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {courses.reduce((total, course) => total + (course.totalDuration || 0), 0)}
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* My Courses */}
@@ -255,7 +260,7 @@ const InstructorDashboard = () => {
                 <div className="aspect-video bg-gradient-to-br from-primary-100 to-secondary-100 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
                   {course.thumbnailType === 'upload' && course.thumbnailFile ? (
                     <img 
-                      src={`http://localhost:5000${course.thumbnailFile}`}
+                      src={`${API_URL}${course.thumbnailFile}`}
                       alt={course.title}
                       className="w-full h-full object-cover"
                     />
@@ -562,17 +567,48 @@ const InstructorDashboard = () => {
               
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Duration (minutes)
+                  Duration
                 </label>
-                <input
-                  type="number"
-                  required
-                  value={lectureForm.duration}
-                  onChange={(e) => setLectureForm({...lectureForm, duration: parseInt(e.target.value)})}
-                  className="input-field"
-                  placeholder="45"
-                  min="1"
-                />
+                <div className="flex gap-4">
+                  <div className="flex-1">
+                    <label className="block text-xs text-gray-500 mb-1">Hours</label>
+                    <input
+                      type="number"
+                      required
+                      value={lectureForm.durationHours}
+                      onChange={(e) => setLectureForm({...lectureForm, durationHours: Math.max(0, parseInt(e.target.value) || 0)})}
+                      className="input-field"
+                      placeholder="0"
+                      min="0"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <label className="block text-xs text-gray-500 mb-1">Minutes</label>
+                    <input
+                      type="number"
+                      required
+                      value={lectureForm.durationMinutes}
+                      onChange={(e) => setLectureForm({...lectureForm, durationMinutes: Math.max(0, Math.min(59, parseInt(e.target.value) || 0))})}
+                      className="input-field"
+                      placeholder="0"
+                      min="0"
+                      max="59"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <label className="block text-xs text-gray-500 mb-1">Seconds</label>
+                    <input
+                      type="number"
+                      required
+                      value={lectureForm.durationSeconds}
+                      onChange={(e) => setLectureForm({...lectureForm, durationSeconds: Math.max(0, Math.min(59, parseInt(e.target.value) || 0))})}
+                      className="input-field"
+                      placeholder="0"
+                      min="0"
+                      max="59"
+                    />
+                  </div>
+                </div>
               </div>
               
               <div className="flex gap-3 pt-4">
@@ -585,7 +621,9 @@ const InstructorDashboard = () => {
                       title: '',
                       description: '',
                       videoUrl: '',
-                      duration: 0
+                      durationHours: 0,
+                      durationMinutes: 0,
+                      durationSeconds: 0
                     })
                   }}
                   className="flex-1 btn btn-secondary"

@@ -2,7 +2,6 @@ import { useState, useRef } from 'react'
 import { Download, Award, Calendar, Clock, User, CheckCircle } from 'lucide-react'
 import { toast } from 'react-toastify'
 import html2canvas from 'html2canvas'
-import jsPDF from 'jspdf'
 
 const Certificate = ({ certificate, onDownload }) => {
   const certificateRef = useRef(null)
@@ -11,98 +10,46 @@ const Certificate = ({ certificate, onDownload }) => {
   const handleDownload = async () => {
     setIsDownloading(true)
     try {
-      console.log('🔍 Starting PDF download for certificate:', certificate.certificateId)
-      
+      console.log('🔍 Starting Image download for certificate:', certificate.certificateId)
+
       const element = certificateRef.current
       if (!element) {
         throw new Error('Certificate element not found')
       }
 
-      console.log('📸 Found certificate element, creating canvas...')
+      console.log('📸 Found certificate element, creating high-res canvas...')
 
       // Create canvas from the certificate element
       const canvas = await html2canvas(element, {
-        scale: 2,
+        scale: 3, // Excellent resolution for images
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
-        logging: false, // Disable html2canvas logging
-        width: element.offsetWidth * 2,
-        height: element.offsetHeight * 2
+        logging: false,
+        width: element.offsetWidth,
+        height: element.offsetHeight
       })
 
-      console.log('📊 Canvas created, dimensions:', {
-        width: canvas.width,
-        height: canvas.height
-      })
+      console.log('🖼️ Canvas created, downloading image data...')
 
-      // Convert canvas to image
-      const imgData = canvas.toDataURL('image/png')
-      console.log('🖼️ Image data created, length:', imgData.length)
-      
-      // Create PDF
-      const pdf = new jsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: 'a4'
-      })
+      // Convert canvas directly to a blob and download as an image
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `Certificate-${certificate.certificateId}.png`
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+        URL.revokeObjectURL(url)
 
-      console.log('📄 PDF created, adding image...')
+        console.log('✅ Image saved successfully:')
+        toast.success('Certificate Image downloaded successfully!')
+      }, 'image/png', 1.0)
 
-      // Calculate dimensions to fit the certificate
-      const pdfWidth = 297 // A4 width in mm (landscape)
-      const pdfHeight = 210 // A4 height in mm (landscape)
-      const imgWidth = pdfWidth
-      const imgHeight = (canvas.height * pdfWidth) / canvas.width
-
-      console.log('📏 Calculated dimensions:', {
-        pdfWidth,
-        pdfHeight,
-        imgWidth,
-        imgHeight
-      })
-
-      // Add image to PDF
-      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight)
-      
-      // Download the PDF
-      const fileName = `Certificate-${certificate.certificateId}.pdf`
-      pdf.save(fileName)
-      
-      console.log('✅ PDF saved successfully:', fileName)
-      toast.success('Certificate downloaded successfully!')
     } catch (error) {
-      console.error('❌ Error generating PDF:', error)
-      console.error('Error details:', error.message)
-      console.error('Error stack:', error.stack)
-      
-      // Fallback: try to download as image
-      try {
-        console.log('🔄 Trying fallback download as image...')
-        const element = certificateRef.current
-        const canvas = await html2canvas(element, {
-          scale: 2,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: '#ffffff'
-        })
-        
-        canvas.toBlob((blob) => {
-          const url = URL.createObjectURL(blob)
-          const a = document.createElement('a')
-          a.href = url
-          a.download = `Certificate-${certificate.certificateId}.png`
-          document.body.appendChild(a)
-          a.click()
-          document.body.removeChild(a)
-          URL.revokeObjectURL(url)
-          
-          toast.success('Certificate downloaded as image!')
-        })
-      } catch (fallbackError) {
-        console.error('❌ Fallback download also failed:', fallbackError)
-        toast.error(`Failed to download certificate: ${error.message}`)
-      }
+      console.error('❌ Error generating image:', error)
+      toast.error(`Failed to download certificate: ${error.message}`)
     } finally {
       setIsDownloading(false)
     }
@@ -117,120 +64,132 @@ const Certificate = ({ certificate, onDownload }) => {
   }
 
   const formatDuration = (minutes) => {
-    const hours = Math.floor(minutes / 60)
-    const mins = minutes % 60
-    return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`
+    if (!minutes || minutes === 0) return '0 minutes';
+    
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    
+    if (hours > 0) {
+      return `${hours} hours ${remainingMinutes} minutes`;
+    } else {
+      return `${remainingMinutes} minutes`;
+    }
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gray-100 py-12 px-4 flex flex-col items-center">
+      <div className="max-w-5xl w-full flex flex-col items-center">
         {/* Certificate Container */}
-        <div 
+        <div
           ref={certificateRef}
-          className="bg-white rounded-lg shadow-xl overflow-hidden print:shadow-none print:rounded-none"
+          className="relative bg-white text-gray-800 p-2 md:p-4 shadow-2xl rounded-sm print:shadow-none print:p-0 mx-auto w-full max-w-[1000px] aspect-[1.414/1] overflow-hidden"
         >
-          {/* Certificate Header */}
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-8 text-center">
-            <div className="flex justify-center mb-4">
-              <Award className="h-16 w-16 text-yellow-300" />
-            </div>
-            <h1 className="text-4xl font-bold mb-2">Certificate of Completion</h1>
-            <p className="text-xl opacity-90">This is to certify that</p>
-          </div>
+          {/* Outer Border */}
+          <div className="absolute inset-4 border border-amber-500/30"></div>
+          {/* Inner Border */}
+          <div className="absolute inset-[1.25rem] border-[6px] md:border-[8px] border-double border-amber-600/40 p-4 md:p-8 flex flex-col items-center text-center bg-[#fdfbf7]">
 
-          {/* Student Name */}
-          <div className="py-8 text-center border-b-2 border-gray-200">
-            <h2 className="text-3xl font-bold text-gray-800 mb-2">
-              {certificate.studentName}
-            </h2>
-            <p className="text-lg text-gray-600">has successfully completed the course</p>
-          </div>
-
-          {/* Course Details */}
-          <div className="py-8 px-12">
-            <div className="text-center mb-8">
-              <h3 className="text-2xl font-bold text-gray-800 mb-4">
-                {certificate.courseTitle}
-              </h3>
-              <div className="flex justify-center items-center gap-2 text-gray-600 mb-4">
-                <User size={18} />
-                <span>Instructor: {certificate.instructorName}</span>
-              </div>
-              <div className="flex justify-center items-center gap-2 text-gray-600">
-                <Clock size={18} />
-                <span>Duration: {formatDuration(certificate.totalDuration)}</span>
-              </div>
+            {/* Background watermark/pattern */}
+            <div className="absolute inset-0 opacity-[0.03] pointer-events-none flex items-center justify-center overflow-hidden">
+              <Award className="w-[80%] h-[80%] text-amber-900" />
             </div>
 
-            {/* Achievement Badge */}
-            <div className="flex justify-center mb-8">
-              <div className="bg-yellow-100 rounded-full p-4">
-                <CheckCircle className="h-12 w-12 text-yellow-600" />
-              </div>
-            </div>
+            <div className="relative z-10 w-full h-full flex flex-col justify-between items-center">
 
-            {/* Certificate Details Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-gray-600 mb-1">
-                  <Calendar size={16} />
-                  <span className="text-sm font-medium">Completion Date</span>
+              {/* Header Section */}
+              <div className="flex flex-col items-center mt-1 md:mt-2 w-full">
+                <div className="flex items-center justify-center gap-2 md:gap-3 mb-1 md:mb-2 w-full">
+                  <div className="h-[1px] md:h-0.5 max-w-[60px] md:max-w-[120px] w-full bg-amber-600/60 hidden sm:block"></div>
+                  <Award className="h-6 w-6 md:h-8 md:w-8 text-amber-600" />
+                  <div className="h-[1px] md:h-0.5 max-w-[60px] md:max-w-[120px] w-full bg-amber-600/60 hidden sm:block"></div>
                 </div>
-                <p className="text-lg font-semibold text-gray-800">
-                  {formatDate(certificate.completionDate)}
+                <h1 className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-serif text-slate-800 tracking-[0.1em] md:tracking-[0.15em] uppercase mb-1" style={{ fontFamily: 'Georgia, serif' }}>
+                  Certificate of Completion
+                </h1>
+                <p className="text-xs md:text-base lg:text-lg text-amber-800/80 font-serif italic mb-1 md:mb-2">
+                  This is to proudly certify that
                 </p>
               </div>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-gray-600 mb-1">
-                  <Award size={16} />
-                  <span className="text-sm font-medium">Grade</span>
+
+              {/* Recipient Section */}
+              <div className="w-full flex flex-col items-center justify-center flex-1 py-1 md:py-2">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-800 mb-1 md:mb-2 font-serif border-b-2 border-amber-400/50 pb-1 md:pb-2 px-4 md:px-12 inline-block" style={{ fontFamily: 'Georgia, serif' }}>
+                  {certificate.studentName}
+                </h2>
+                <p className="text-xs md:text-sm lg:text-base text-slate-600 font-serif italic mb-1 md:mb-2">
+                  has successfully completed the course
+                </p>
+                <h3 className="text-base sm:text-xl md:text-2xl lg:text-3xl font-bold text-slate-800 uppercase tracking-wider md:tracking-widest px-2 md:px-8 font-serif leading-tight">
+                  {certificate.courseTitle}
+                </h3>
+              </div>
+
+              {/* Details and Signatures */}
+              <div className="w-full grid grid-cols-3 gap-2 md:gap-4 items-end mt-1 md:mt-2 mb-1 md:mb-4 px-2 md:px-6">
+
+                {/* Left Side: Details */}
+                <div className="text-left flex flex-col gap-1 md:gap-2">
+                  <div>
+                    <p className="text-[7px] md:text-[9px] text-slate-500 uppercase tracking-widest font-semibold mb-0.5">Completion Date</p>
+                    <p className="text-[10px] md:text-xs lg:text-sm font-serif text-slate-800 font-medium border-b border-slate-300 pb-0.5">{formatDate(certificate.completionDate)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[7px] md:text-[9px] text-slate-500 uppercase tracking-widest font-semibold mb-0.5">Duration</p>
+                    <p className="text-[10px] md:text-xs lg:text-sm font-serif text-slate-800 font-medium border-b border-slate-300 pb-0.5">{formatDuration(certificate.totalDuration)}</p>
+                  </div>
+                  {certificate.grade && (
+                    <div>
+                      <p className="text-[7px] md:text-[9px] text-slate-500 uppercase tracking-widest font-semibold mb-0.5">Grade Achieved</p>
+                      <p className="text-[10px] md:text-xs lg:text-sm font-serif text-slate-800 font-medium border-b border-slate-300 pb-0.5">{certificate.grade}</p>
+                    </div>
+                  )}
                 </div>
-                <p className="text-lg font-semibold text-gray-800">
-                  {certificate.grade}
-                </p>
-              </div>
-            </div>
 
-            {/* Certificate ID */}
-            <div className="bg-blue-50 rounded-lg p-4">
-              <div className="text-center">
-                <p className="text-sm text-gray-600 mb-1">Certificate ID</p>
-                <p className="font-mono text-sm font-semibold text-gray-800">
-                  {certificate.certificateId}
-                </p>
-              </div>
-            </div>
-          </div>
+                {/* Center: Empty Space */}
+                <div className="flex justify-center items-center relative h-full pb-0.5 md:pb-1">
+                  {/* Removed Verified Badge */}
+                </div>
 
-          {/* Certificate Footer */}
-          <div className="bg-gray-100 px-12 py-6">
-            <div className="text-center">
-              <div className="w-32 border-t-2 border-gray-400 mb-2"></div>
-              <p className="text-sm text-gray-600">Instructor Signature</p>
-              <p className="font-medium text-gray-800">{certificate.instructorName}</p>
+                {/* Right Side: Signature */}
+                <div className="text-right flex flex-col items-end gap-1 md:gap-1.5 justify-end h-full pb-0.5 md:pb-1">
+                  <div className="w-24 sm:w-32 md:w-40 text-center text-slate-800">
+                    <div className="h-8 sm:h-10 md:h-12 flex items-end justify-center mb-0 overflow-visible">
+                      <span className="text-sm sm:text-base md:text-lg font-light opacity-90 font-serif" style={{ fontFamily: 'Georgia, serif', display: 'inline-block' }}>
+                        {certificate.instructorName}
+                      </span>
+                    </div>
+                    <div className="border-t-[1.5px] border-slate-400 pt-1.5 md:pt-2">
+                      <p className="text-[6px] sm:text-[7px] md:text-[8px] font-bold text-slate-700 uppercase tracking-widest">Instructor Signature</p>
+                      <p className="text-[5px] sm:text-[6px] md:text-[8px] text-slate-500 mt-1 truncate w-full font-serif">{certificate.instructorName}</p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              {/* Footer text */}
+              <div className="w-full flex justify-center text-[5px] sm:text-[7px] md:text-[9px] text-slate-400 uppercase tracking-widest font-sans px-2 md:px-6 mt-auto">
+                <span>Certificate ID: <strong className="font-mono text-slate-500">{certificate.certificateId}</strong></span>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="mt-8 flex justify-center print:hidden">
+        <div className="mt-10 flex justify-center print:hidden pb-12 w-full">
           <button
             onClick={handleDownload}
             disabled={isDownloading}
-            className="btn btn-primary flex items-center gap-2 px-6 py-3 text-base font-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
+            className="group relative flex items-center justify-center gap-3 px-6 md:px-10 py-4 bg-slate-900 text-white text-base md:text-lg font-medium rounded-xl shadow-xl hover:shadow-2xl hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-amber-500/30 transition-all duration-300 transform hover:-translate-y-1 overflow-hidden w-full max-w-sm"
           >
-            <Download size={18} />
+            <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out"></div>
+            <Download size={24} className="relative z-10 transition-transform group-hover:scale-110" />
             {isDownloading ? (
-              <>
-                <LoadingSpinner size="small" />
-                <span className="ml-2">Downloading...</span>
-              </>
+              <span className="relative z-10 flex items-center gap-2">
+                <span className="animate-pulse">Generating High-Res Image...</span>
+              </span>
             ) : (
-              <>
-                <Download size={18} />
-                <span className="ml-2">Download Certificate</span>
-              </>
+              <span className="relative z-10 tracking-wide">Download Certificate</span>
             )}
           </button>
         </div>
@@ -239,6 +198,17 @@ const Certificate = ({ certificate, onDownload }) => {
       {/* Print Styles */}
       <style jsx>{`
         @media print {
+          @page {
+            size: landscape;
+            margin: 0;
+          }
+          body {
+            background-color: white;
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+          }
           body * {
             visibility: hidden;
           }
@@ -246,11 +216,17 @@ const Certificate = ({ certificate, onDownload }) => {
           .certificate-container * {
             visibility: visible;
           }
-          .certificate-container {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
+          /* We target the container ref to cover the whole printed page */
+          .w-full.max-w-\\[1000px\\] {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+            transform: none !important;
           }
         }
       `}</style>

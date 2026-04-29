@@ -86,10 +86,10 @@ const Landing = () => {
               ) : (
                 <Link
                   to="/dashboard"
-                  className="btn btn-primary px-8 py-3 text-lg"
+                  className="btn btn-primary px-8 py-3 text-lg inline-flex items-center justify-center"
                 >
                   Go to Dashboard
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  <ArrowRight className="ml-2 h-5 w-5 flex-shrink-0" />
                 </Link>
               )}
             </div>
@@ -162,10 +162,10 @@ const Landing = () => {
           {!isAuthenticated && (
             <Link
               to="/register"
-              className="inline-flex items-center px-8 py-3 bg-white text-primary-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors"
+              className="inline-flex items-center justify-center px-8 py-3 bg-white text-primary-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors"
             >
               Start Learning Now
-              <ArrowRight className="ml-2 h-5 w-5" />
+              <ArrowRight className="ml-2 h-5 w-5 flex-shrink-0" />
             </Link>
           )}
         </div>
